@@ -1,9 +1,40 @@
 
-## Project 1: Arduino Uno LED Blink and Manual Switch
+## Project 1: Arduino Motion Alert with Arm/Disarm
 
-This project started with a timed LED blink and was extended to control the LED with a manual jumper switch. A PIR sensor was then added to make the LED respond to motion. All three stages are part of **Project 1**.
+Built on an Arduino Uno: a PIR sensor detects motion, a manual switch enables alerts, and a green LED and Serial Monitor report the result. On arming, the firmware waits for the PIR to go idle so an existing high signal doesn't count as a fresh event.
 
-- [Current manual-switch sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
+[Latest sketch](Arduino_LED_Blink/examples/Armed_Motion_Alert/Armed_Motion_Alert.ino) · [Wiring and bench results](#armed-motion-alert-wiring-and-tests)
+
+| Step | What I built |
+| --- | --- |
+| 1. LED Blink | Timed the D13 LED and tried a 150 ms on / 850 ms off pattern. |
+| 2. Manual switch | Read a D2 jumper using `INPUT_PULLUP`, controlled the LED, and logged both switch states. |
+| 3. PIR motion light | Replaced the D2 jumper with a PIR sensor and logged transitions between idle and motion. |
+| 4. Armed motion alert | Moved the manual control to D4 and used it to enable or cancel PIR alerts. |
+
+![Arduino Uno and PIR with the green alert LED lit](Arduino_LED_Blink/armed-motion-hardware.jpg)
+
+### Armed motion alert: wiring and tests
+
+| Connection | Arduino Uno |
+| --- | --- |
+| HC-SR501-style PIR VCC / GND | 5V / GND |
+| PIR OUT | D2 |
+| Manual arming jumper | D4 to GND to arm; leave D4 open to disarm |
+| External LED | D13 through a series resistor, short leg to GND |
+
+1. Upload the latest sketch, open Serial Monitor at **9600 baud**, and allow 60 seconds for warm-up.
+2. Start with D4 open. The startup check reached `DISARMED` with the LED off.
+3. Ground D4, let the PIR go idle, then move across its view. The bench log shows repeated `ARMED: READY → MOTION ALERT → ARMED: READY` transitions.
+4. To check cancellation, disconnect D4 from GND during an alert. Expected: LED off and `DISARMED`. This specific transition isn't shown in the capture below.
+
+![Serial Monitor showing repeated armed-ready and motion-alert transitions](Arduino_LED_Blink/armed-motion-serial-monitor.jpg)
+
+### Earlier builds and test evidence
+
+This project started with a timed LED blink and was extended to control the LED with a manual jumper switch. A PIR sensor was then added to make the LED respond to motion. These are the earlier stages of the same project.
+
+- [Manual-switch sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
 - [Original timed Blink sketch](Arduino_LED_Blink/examples/Original_Blink/Original_Blink.ino)
 - [PIR motion-light upgrade](#pir-motion-light-upgrade)
 
