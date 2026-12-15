@@ -2,11 +2,12 @@
 
 A collection of hands-on embedded systems builds.
 
-## Project 1: Arduino Uno LED Blink
+## Project 1: Arduino Uno LED Blink and Manual Switch
 
-[Open the Arduino sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
+This project started with a timed LED blink and was extended to control the LED with a manual jumper switch. Both stages are part of **Project 1**.
 
-The sketch toggles the Uno's onboard **L** LED one second on and one second off. An external LED on digital pin 13 can follow the same pattern.
+- [Current manual-switch sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
+- [Original timed Blink sketch](Arduino_LED_Blink/examples/Original_Blink/Original_Blink.ino)
 
 ### Build photo
 
@@ -16,7 +17,7 @@ The photo shows the external green LED on during the build.
 
 ### Parts
 
-Arduino Uno, USB data cable, breadboard, LED, current-limiting resistor (470 Ω or 1 kΩ), and two jumper wires.
+Arduino Uno, USB data cable, breadboard, LED, current-limiting resistor (470 Ω or 1 kΩ), and three jumper wires (two for the LED circuit and one for the switch).
 
 ### Wiring
 
@@ -30,16 +31,19 @@ For example, use the A–E side of the breadboard:
 | LED | Long leg D20, short leg D22 |
 | Signal jumper | Uno D13 to D15 |
 | Ground jumper | Uno GND to E22 |
+| Manual switch jumper | Uno D2 to an unused GND pin to close; leave the free end disconnected to open |
 
 ### Run and test
 
 1. In Arduino IDE, open the sketch, select **Arduino Uno** and the port that appears when you connect the board, then click **Upload**.
-2. Check that **L** blinks first. After wiring the external LED, it should blink in sync.
-3. Try 150 ms on and 850 ms off to see the effect of changing the delays. Upload again after editing.
+2. Open Serial Monitor at **9600 baud**. Start with the free end of the D2 jumper disconnected: `SWITCH OPEN`, LED on.
+3. Connect the free end to **GND only**, not 5V or VIN: `SWITCH CLOSED`, LED off. Disconnect to turn it back on. Repeat five times and check for one message per change.
 4. If compilation succeeds but Windows cannot open the selected COM port, unplug and reconnect the board, then select the port that reappears.
+
+`INPUT_PULLUP` holds D2 HIGH when open. Grounding the pin makes it LOW. The sketch rechecks after 30 ms to filter brief contact bounce.
 
 ### Arduino IDE timing experiment
 
-The **150 ms on / 850 ms off** variant compiled for Arduino Uno. The repository sketch keeps the original one-second on/off timing; step 3 above shows how to reproduce this variant.
+The **150 ms on / 850 ms off** variant compiled for Arduino Uno. To reproduce this earlier experiment, change the original Blink example’s first delay to 150 and its second to 850. The current manual-switch sketch does not use timed blinking.
 
 ![Arduino IDE showing successful compilation of the 150 ms on and 850 ms off Blink variant](Arduino_LED_Blink/arduino-ide-timing-test.jpg)
