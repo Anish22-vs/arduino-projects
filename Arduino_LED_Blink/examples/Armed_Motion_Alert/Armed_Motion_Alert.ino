@@ -1,8 +1,14 @@
-// Project 1: Arduino Uno armed PIR motion alert.
+// Project 1: keep the light on until the PIR has been idle for 2 seconds.
 const int PIR_PIN = 2;
 const int ARM_PIN = 4;
-bool ready = false;
-int lastMode = -1;
+const bool USE_ARM_SWITCH = true;
+
+const unsigned long ON_CONFIRM_MS = 200;
+const unsigned long OFF_CONFIRM_MS = 2000;
+
+bool rawMotion = false;
+bool lightOn = false;
+unsigned long changedAt = 0;
 
 void setup() {
   Serial.begin(9600);
@@ -10,28 +16,38 @@ void setup() {
   pinMode(ARM_PIN, INPUT_PULLUP);
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWrite(LED_BUILTIN, LOW);
+
   Serial.println("PIR warming up. Wait 60 seconds.");
   delay(60000);
+  Serial.println("Ready");
+  changedAt = millis();
 }
 
 void loop() {
-  bool armed = digitalRead(ARM_PIN) == LOW;
-  bool motion = digitalRead(PIR_PIN) == HIGH;
+  unsigned long now = millis();
+  bool armed = !USE_ARM_SWITCH || digitalRead(ARM_PIN) == LOW;
+  bool sample = digitalRead(PIR_PIN) == HIGH;
 
-  if (!armed) ready = false;
-  else if (!motion) ready = true;
-
-  // Require an idle reading after arming before accepting a new trigger.
-  int mode = !armed ? 0 : !ready ? 1 : motion ? 3 : 2;
-
-  if (mode != lastMode) {
-    lastMode = mode;
-    digitalWrite(LED_BUILTIN, mode == 3 ? HIGH : LOW);
-
-    if (mode == 0) Serial.println("DISARMED");
-    if (mode == 1) Serial.println("ARMED: WAITING FOR IDLE");
-    if (mode == 2) Serial.println("ARMED: READY");
-    if (mode == 3) Serial.println("MOTION ALERT");
+  if (!armed) {
+    rawMotion = false;
+    changedAt = now;
+    if (lightOn) {
+      lightOn = false;
+      digitalWrite(LED_BUILTIN, LOW);
+      Serial.println("DISARMED: LIGHT OFF");
+    }
+    return;
   }
-  delay(50);
+
+  if (sample != rawMotion) {
+    rawMotion = sample;
+    changedAt = now;
+  }
+
+  unsigned long confirmMs = rawMotion ? ON_CONFIRM_MS : OFF_CONFIRM_MS;
+  if (rawMotion != lightOn && now - changedAt >= confirmMs) {
+    lightOn = rawMotion;
+    digitalWrite(LED_BUILTIN, lightOn ? HIGH : LOW);
+    Serial.println(lightOn ? "MOTION: LIGHT ON" : "IDLE: LIGHT OFF");
+  }
 }

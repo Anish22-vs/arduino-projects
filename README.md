@@ -1,7 +1,7 @@
 
 ## Project 1: Arduino Motion Alert with Arm/Disarm
 
-Built on an Arduino Uno: a PIR sensor detects motion, a manual switch enables alerts, and a green LED and Serial Monitor report the result. On arming, the firmware waits for the PIR to go idle so an existing high signal doesn't count as a fresh event.
+Built on an Arduino Uno: a PIR sensor detects motion, a manual switch enables alerts, and a green LED and Serial Monitor report the result. In the latest sketch, the LED turns on after 200 ms of steady PIR HIGH, stays on while the PIR reports motion, and turns off after two continuous seconds of PIR LOW. Disarming turns the LED off immediately if it was on.
 
 [Latest sketch](Arduino_LED_Blink/examples/Armed_Motion_Alert/Armed_Motion_Alert.ino) · [Wiring and bench results](#armed-motion-alert-wiring-and-tests)
 
@@ -11,6 +11,7 @@ Built on an Arduino Uno: a PIR sensor detects motion, a manual switch enables al
 | 2. Manual switch | Read a D2 jumper using `INPUT_PULLUP`, controlled the LED, and logged both switch states. |
 | 3. PIR motion light | Replaced the D2 jumper with a PIR sensor and logged transitions between idle and motion. |
 | 4. Armed motion alert | Moved the manual control to D4 and used it to enable or cancel PIR alerts. |
+| 5. Motion-following light | Added a brief trigger filter and a two-second idle confirmation instead of a fixed on-time. |
 
 ![Arduino Uno and PIR with the green alert LED lit](Arduino_LED_Blink/armed-motion-hardware.jpg)
 
@@ -24,9 +25,13 @@ Built on an Arduino Uno: a PIR sensor detects motion, a manual switch enables al
 | External LED | D13 through a series resistor, short leg to GND |
 
 1. Upload the latest sketch, open Serial Monitor at **9600 baud**, and allow 60 seconds for warm-up.
-2. Start with D4 open. The startup check reached `DISARMED` with the LED off.
-3. Ground D4, let the PIR go idle, then move across its view. The bench log shows repeated `ARMED: READY → MOTION ALERT → ARMED: READY` transitions.
-4. To check cancellation, disconnect D4 from GND during an alert. Expected: LED off and `DISARMED`. This specific transition isn't shown in the capture below.
+2. Ground D4 to arm. Move in front of the PIR: expect `MOTION: LIGHT ON` after a steady high signal. Keep moving and confirm the light stays on.
+3. Step out of view. Expect `IDLE: LIGHT OFF` after the PIR's built-in hold period and two seconds of continuous low.
+4. With the light on, remove D4 from GND. Expect the LED to turn off and `DISARMED: LIGHT OFF`.
+
+On an HC-SR501-style sensor, use the labeled **H** mode for retriggering if available. The PIR senses movement, not occupancy. `USE_ARM_SWITCH = false` enables motion-only operation.
+
+**Bench evidence:** The screenshot below is from the [previous armed-alert sketch](Arduino_LED_Blink/examples/Previous_Armed_Alert/Previous_Armed_Alert.ino) and shows repeated ready/motion transitions. The checks above describe the latest revision; a new hardware capture has not been recorded.
 
 ![Serial Monitor showing repeated armed-ready and motion-alert transitions](Arduino_LED_Blink/armed-motion-serial-monitor.jpg)
 
