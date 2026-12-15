@@ -1,8 +1,8 @@
 # Arduino Projects
 
-## Project 1: After-Hours Lab Motion Monitor
+## Project 1: Service Counter Arrival Alert
 
-**Example problem:** A lab assistant needs to know when movement occurs in a shared storeroom after closing. A local buzzer is easy to miss and leaves nothing to inspect later. This Arduino bench prototype combines an arm/disarm switch, a PIR sensor, a local alert, and numbered events in Serial Monitor. It detects motion in one area, not individual people. The timestamps are time since boot; it does not yet keep a persistent or real-time-clock log.
+**Problem statement:** Staff working away from a service counter can miss someone approaching while they are stocking shelves or sorting orders. This camera-free Arduino prototype is designed to give one local LED and buzzer alert per confirmed motion event in the approach zone, without repeating it while the motion signal stays active. It can be tested at a pickup desk, reception counter, or equipment checkout. The PIR detects motion, not people; aiming it away from passing foot traffic matters. Serial timestamps are seconds since startup, not a persistent clock-time log.
 
 ### How it works
 
