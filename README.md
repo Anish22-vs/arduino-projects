@@ -1,10 +1,11 @@
 
 ## Project 1: Arduino Uno LED Blink and Manual Switch
 
-This project started with a timed LED blink and was extended to control the LED with a manual jumper switch. Both stages are part of **Project 1**.
+This project started with a timed LED blink and was extended to control the LED with a manual jumper switch. A PIR sensor was then added to make the LED respond to motion. All three stages are part of **Project 1**.
 
 - [Current manual-switch sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
 - [Original timed Blink sketch](Arduino_LED_Blink/examples/Original_Blink/Original_Blink.ino)
+- [PIR motion-light upgrade](#pir-motion-light-upgrade)
 
 ### Build photo
 
@@ -56,3 +57,23 @@ For example, use the A–E side of the breadboard:
 The **150 ms on / 850 ms off** variant compiled for Arduino Uno. To reproduce this earlier experiment, change the original Blink example’s first delay to 150 and its second to 850. The current manual-switch sketch does not use timed blinking.
 
 ![Arduino IDE showing successful compilation of the 150 ms on and 850 ms off Blink variant](Arduino_LED_Blink/arduino-ide-timing-test.jpg)
+
+### PIR motion-light upgrade
+
+[Open the PIR motion-light sketch](Arduino_LED_Blink/examples/PIR_Motion_Light/PIR_Motion_Light.ino)
+
+This version replaces the manual jumper with a PIR motion sensor. Keep the original D13 LED and series resistor. Disconnect USB before changing the wiring and follow the labels on your PIR module.
+
+| PIR connection | Arduino Uno |
+| --- | --- |
+| VCC | 5V (for the HC-SR501-style module) |
+| OUT | D2 |
+| GND | GND |
+
+Upload the PIR sketch and open Serial Monitor at **9600 baud**. Wait 60 seconds for warm-up, then move across the sensor’s view. The LED turns on when the PIR output is HIGH and turns off when the output goes LOW after the sensor’s hold time. The sketch logs only state changes.
+
+**Bench result:** The Serial Monitor recorded repeated `IDLE → MOTION DETECTED → IDLE` cycles. The hardware photo shows the green LED lit with the PIR connected.
+
+![Arduino Uno, PIR sensor and lit green LED on the breadboard](Arduino_LED_Blink/pir-motion-hardware.jpg)
+
+![Serial Monitor showing repeated IDLE and MOTION DETECTED states](Arduino_LED_Blink/pir-motion-serial-monitor.jpg)
