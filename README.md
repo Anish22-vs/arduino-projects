@@ -1,6 +1,3 @@
-# Embedded Projects
-
-A collection of hands-on embedded systems builds.
 
 ## Project 1: Arduino Uno LED Blink and Manual Switch
 
