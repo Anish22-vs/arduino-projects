@@ -2,11 +2,17 @@
 
 A collection of hands-on embedded systems builds.
 
-## 01 · Arduino Uno LED Blink
+## Project 1: Arduino Uno LED Blink
 
 [Open the Arduino sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino)
 
 The sketch toggles the Uno's onboard **L** LED one second on and one second off. An external LED on digital pin 13 can follow the same pattern.
+
+### Build photo
+
+![Arduino Uno connected to a breadboard with the green LED lit](Arduino_LED_Blink/wiring-photo.jpg)
+
+The photo shows the external green LED on during the build.
 
 ### Parts
 
