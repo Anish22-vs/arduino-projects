@@ -42,6 +42,14 @@ For example, use the A–E side of the breadboard:
 
 `INPUT_PULLUP` holds D2 HIGH when open. Grounding the pin makes it LOW. The sketch rechecks after 30 ms to filter brief contact bounce.
 
+### Manual switch test results
+
+The hardware photo shows the external green LED lit. The Serial Monitor capture shows `SWITCH OPEN` followed by `SWITCH CLOSED` at 9600 baud, confirming the Arduino read both switch states.
+
+![Arduino Uno manual jumper switch and lit green breadboard LED](Arduino_LED_Blink/manual-switch-hardware.jpg)
+
+![Arduino IDE Serial Monitor showing SWITCH OPEN followed by SWITCH CLOSED](Arduino_LED_Blink/manual-switch-serial-monitor.jpg)
+
 ### Arduino IDE timing experiment
 
 The **150 ms on / 850 ms off** variant compiled for Arduino Uno. To reproduce this earlier experiment, change the original Blink example’s first delay to 150 and its second to 850. The current manual-switch sketch does not use timed blinking.
