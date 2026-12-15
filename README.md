@@ -11,7 +11,7 @@ flowchart TD
     B -- "Yes · Armed" --> D["Read PIR on D2"]
     D --> E{"What changed?"}
 
-    E -- "New motion · HIGH for 200 ms" --> F["LED on · One 200 ms beep"]
+    E -- "New motion · HIGH for 200 ms" --> F["LED on · One beep · Log event and elapsed time"]
     E -- "Idle · LOW for 2 s" --> G["LED off"]
     E -- "No confirmed change" --> H["Keep the current LED state"]
 
@@ -39,9 +39,9 @@ flowchart TD
 
 *Click the photo to inspect the wiring at full resolution.*
 
-#### Final Arduino code
+#### Final Arduino code: with event counter
 
-[Open the sketch file](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) · [Wiring and test steps](#final-wiring-and-test)
+[Open the sketch file](Arduino_LED_Blink/examples/Motion_Event_Counter/Motion_Event_Counter.ino) · [Wiring and test steps](#final-wiring-and-test)
 
 ```cpp
 const int PIR_PIN = 2;
@@ -58,6 +58,7 @@ bool lightOn = false;
 bool beeping = false;
 unsigned long changedAt = 0;
 unsigned long beepStarted = 0;
+unsigned long eventCount = 0;
 
 void stopBeep() {
   if (!ACTIVE_BUZZER) noTone(BUZZER_PIN);
@@ -110,7 +111,12 @@ void loop() {
       beeping = true;
       if (ACTIVE_BUZZER) digitalWrite(BUZZER_PIN, HIGH);
       else tone(BUZZER_PIN, 2000);
-      Serial.println("MOTION: LIGHT ON, ONE BEEP");
+      eventCount++;
+      Serial.print('[');
+      Serial.print(now / 1000);
+      Serial.print(" s] Event ");
+      Serial.print(eventCount);
+      Serial.println(": motion alert");
     } else {
       Serial.println("IDLE: LIGHT OFF");
     }
@@ -120,9 +126,9 @@ void loop() {
 
 #### Arduino IDE and Serial Monitor
 
-![Arduino IDE code and logged motion and idle events](Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg)
+![Arduino IDE logging numbered motion alerts with elapsed timestamps](Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg)
 
-The armed Uno triggers one 200 ms buzzer pulse at the start of a motion event. The LED stays on until the PIR reports two continuous seconds of idle. Disarming stops both outputs. The screenshot records the beep command, not the sound itself.
+The armed Uno triggers one 200 ms buzzer pulse at the start of a motion event. The LED stays on until the PIR reports two continuous seconds of idle. Disarming stops both outputs. The updated Serial Monitor capture shows numbered motion alerts separated by idle states. Timestamps are seconds since the Uno booted, not clock time; the counter resets on restart.
 
 ### Step-by-step build
 
@@ -176,6 +182,16 @@ Added the buzzer on **D8** and timed its chirp with `millis()` so the Uno can ke
 | --- | --- |
 | <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Arduino Uno with PIR, LED, and buzzer" width="420"></a> <br> Hardware: buzzer added on D8. | <a href="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg" alt="Buzzer code and one-beep motion logs" width="420"></a> <br><br> <code>beepStarted = now;</code><br><code>beeping = true;</code><br><code>if (beeping &amp;&amp; now - beepStarted &gt;= BEEP_MS) stopBeep();</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) |
 
+#### 7. Count and timestamp each motion event
+
+Increment the counter once when the LED turns on. Log the event number and seconds since startup without changing the wiring, the LED timing, or the one-beep behavior.
+
+| Hardware preview | Code and test preview |
+| --- | --- |
+| <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Same Arduino, PIR, LED and buzzer wiring used for the event counter" width="420"></a> | <a href="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg" alt="Serial Monitor showing Events 11 through 15 with elapsed seconds and intervening idle messages" width="420"></a> <br><br> <code>eventCount++;</code><br><code>Serial.print(now / 1000);</code><br><code>Serial.print(eventCount);</code><br><br>[Full sketch](Arduino_LED_Blink/examples/Motion_Event_Counter/Motion_Event_Counter.ino) |
+
+**Bench result:** The capture shows Events 11–15 in sequence, with idle messages between events. Example: `[173 s] Event 11: motion alert`.
+
 ### Final wiring and test
 
 | Part | Arduino Uno connection |
@@ -185,4 +201,4 @@ Added the buzzer on **D8** and timed its chirp with `millis()` so the Uno can ke
 | Green LED | D13 through a series resistor; short leg to shared ground |
 | Buzzer | D8 and shared GND, only for a 5 V-compatible piezo rated at 15 mA or less. Otherwise use a suitable driver. |
 
-Disconnect USB before wiring. In the final sketch, set `ACTIVE_BUZZER` to `true` for an active piezo or `false` for a passive one. Upload, open Serial Monitor at **9600 baud**, and wait **60 seconds** for the PIR. Arm and move across the sensor's view, then step away until idle. Repeat to check that each new event logs one beep command. To test cancellation, disarm during an alert and check that the outputs stop.
+Disconnect USB before wiring. In the final sketch, set `ACTIVE_BUZZER` to `true` for an active piezo or `false` for a passive one. Upload, open Serial Monitor at **9600 baud**, and wait **60 seconds** for the PIR. Arm and move across the sensor's view, then step away until idle. Repeat to check that a new numbered event appears only after a return to idle. To test cancellation, disarm during an alert and check that the outputs stop.
