@@ -41,9 +41,13 @@ For example, use the A–E side of the breadboard:
 
 ### Manual switch test results
 
-The hardware photo shows the external green LED lit. The Serial Monitor capture shows `SWITCH OPEN` followed by `SWITCH CLOSED` at 9600 baud, confirming the Arduino read both switch states.
+**Bench result:** The Uno reported `SWITCH OPEN` followed by `SWITCH CLOSED` in Serial Monitor at 9600 baud, confirming that it read both jumper states. The hardware photo shows the external LED lit with the jumper open.
+
+**Hardware: open switch, LED on**
 
 ![Arduino Uno manual jumper switch and lit green breadboard LED](Arduino_LED_Blink/manual-switch-hardware.jpg)
+
+**Serial Monitor: both switch states recorded**
 
 ![Arduino IDE Serial Monitor showing SWITCH OPEN followed by SWITCH CLOSED](Arduino_LED_Blink/manual-switch-serial-monitor.jpg)
 
