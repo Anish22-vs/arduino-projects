@@ -35,11 +35,92 @@ flowchart TD
 
 ### Finished build: PIR, LED, and one-beep buzzer
 
-| Hardware demo | Arduino IDE code and Serial Monitor |
-| --- | --- |
-| <img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Arduino Uno, PIR, buzzer, and illuminated LED" width="460"> | <img src="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg" alt="Arduino code and logged motion and idle events" width="460"> |
+[![Full-width 16:9 hardware photo showing the Arduino Uno, PIR sensor, lit green LED, and buzzer](Arduino_LED_Blink/motion-buzzer-hardware.jpg)](Arduino_LED_Blink/motion-buzzer-hardware.jpg)
 
-[Open the finished Arduino sketch](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) · [Reproduce the wiring and tests](#final-wiring-and-test)
+*Click the photo to inspect the wiring at full resolution.*
+
+#### Final Arduino code
+
+[Open the sketch file](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) · [Wiring and test steps](#final-wiring-and-test)
+
+```cpp
+const int PIR_PIN = 2;
+const int ARM_PIN = 4;
+const int BUZZER_PIN = 8;
+
+const bool ACTIVE_BUZZER = false;  // true for active piezo, false for passive piezo
+const unsigned long BEEP_MS = 200;
+const unsigned long MOTION_CONFIRM_MS = 200;
+const unsigned long IDLE_CONFIRM_MS = 2000;
+
+bool rawMotion = false;
+bool lightOn = false;
+bool beeping = false;
+unsigned long changedAt = 0;
+unsigned long beepStarted = 0;
+
+void stopBeep() {
+  if (!ACTIVE_BUZZER) noTone(BUZZER_PIN);
+  digitalWrite(BUZZER_PIN, LOW);
+  beeping = false;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PIR_PIN, INPUT);
+  pinMode(ARM_PIN, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+  Serial.println("PIR warming up. Wait 60 seconds.");
+  delay(60000);
+  changedAt = millis();
+  Serial.println("Ready");
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  if (digitalRead(ARM_PIN) == HIGH) {
+    if (beeping) stopBeep();
+    if (lightOn) Serial.println("DISARMED: LIGHT OFF");
+    digitalWrite(LED_BUILTIN, LOW);
+    lightOn = false;
+    rawMotion = false;
+    changedAt = now;
+    return;
+  }
+
+  if (beeping && now - beepStarted >= BEEP_MS) stopBeep();
+
+  bool sample = digitalRead(PIR_PIN) == HIGH;
+  if (sample != rawMotion) {
+    rawMotion = sample;
+    changedAt = now;
+  }
+
+  unsigned long confirm = rawMotion ? MOTION_CONFIRM_MS : IDLE_CONFIRM_MS;
+  if (rawMotion != lightOn && now - changedAt >= confirm) {
+    lightOn = rawMotion;
+    digitalWrite(LED_BUILTIN, lightOn ? HIGH : LOW);
+
+    if (lightOn) {
+      beepStarted = now;
+      beeping = true;
+      if (ACTIVE_BUZZER) digitalWrite(BUZZER_PIN, HIGH);
+      else tone(BUZZER_PIN, 2000);
+      Serial.println("MOTION: LIGHT ON, ONE BEEP");
+    } else {
+      Serial.println("IDLE: LIGHT OFF");
+    }
+  }
+}
+```
+
+#### Arduino IDE and Serial Monitor
+
+![Arduino IDE code and logged motion and idle events](Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg)
 
 The armed Uno triggers one 200 ms buzzer pulse at the start of a motion event. The LED stays on until the PIR reports two continuous seconds of idle. Disarming stops both outputs. The screenshot records the beep command, not the sound itself.
 
