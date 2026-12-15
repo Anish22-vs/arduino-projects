@@ -45,87 +45,6 @@ flowchart TD
 
 [Open the sketch file](Arduino_LED_Blink/examples/Motion_Event_Counter/Motion_Event_Counter.ino) · [Wiring and test steps](#final-wiring-and-test)
 
-```cpp
-const int PIR_PIN = 2;
-const int ARM_PIN = 4;
-const int BUZZER_PIN = 8;
-
-const bool ACTIVE_BUZZER = false;  // true for active piezo, false for passive piezo
-const unsigned long BEEP_MS = 200;
-const unsigned long MOTION_CONFIRM_MS = 200;
-const unsigned long IDLE_CONFIRM_MS = 2000;
-
-bool rawMotion = false;
-bool lightOn = false;
-bool beeping = false;
-unsigned long changedAt = 0;
-unsigned long beepStarted = 0;
-unsigned long eventCount = 0;
-
-void stopBeep() {
-  if (!ACTIVE_BUZZER) noTone(BUZZER_PIN);
-  digitalWrite(BUZZER_PIN, LOW);
-  beeping = false;
-}
-
-void setup() {
-  Serial.begin(9600);
-  pinMode(PIR_PIN, INPUT);
-  pinMode(ARM_PIN, INPUT_PULLUP);
-  pinMode(LED_BUILTIN, OUTPUT);
-  pinMode(BUZZER_PIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, LOW);
-  digitalWrite(BUZZER_PIN, LOW);
-  Serial.println("PIR warming up. Wait 60 seconds.");
-  delay(60000);
-  changedAt = millis();
-  Serial.println("Ready");
-}
-
-void loop() {
-  unsigned long now = millis();
-
-  if (digitalRead(ARM_PIN) == HIGH) {
-    if (beeping) stopBeep();
-    if (lightOn) Serial.println("DISARMED: LIGHT OFF");
-    digitalWrite(LED_BUILTIN, LOW);
-    lightOn = false;
-    rawMotion = false;
-    changedAt = now;
-    return;
-  }
-
-  if (beeping && now - beepStarted >= BEEP_MS) stopBeep();
-
-  bool sample = digitalRead(PIR_PIN) == HIGH;
-  if (sample != rawMotion) {
-    rawMotion = sample;
-    changedAt = now;
-  }
-
-  unsigned long confirm = rawMotion ? MOTION_CONFIRM_MS : IDLE_CONFIRM_MS;
-  if (rawMotion != lightOn && now - changedAt >= confirm) {
-    lightOn = rawMotion;
-    digitalWrite(LED_BUILTIN, lightOn ? HIGH : LOW);
-
-    if (lightOn) {
-      beepStarted = now;
-      beeping = true;
-      if (ACTIVE_BUZZER) digitalWrite(BUZZER_PIN, HIGH);
-      else tone(BUZZER_PIN, 2000);
-      eventCount++;
-      Serial.print('[');
-      Serial.print(now / 1000);
-      Serial.print(" s] Event ");
-      Serial.print(eventCount);
-      Serial.println(": motion alert");
-    } else {
-      Serial.println("IDLE: LIGHT OFF");
-    }
-  }
-}
-```
-
 #### Arduino IDE and Serial Monitor
 
 ![Arduino IDE logging numbered motion alerts with elapsed timestamps](Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg)
@@ -140,7 +59,7 @@ Started with the onboard LED, then added the external green LED on **D13** throu
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/wiring-photo.jpg"><img src="Arduino_LED_Blink/wiring-photo.jpg" alt="External green LED wired to the Arduino Uno" width="420"></a> <br> Hardware: D13 LED with series resistor. | <a href="Arduino_LED_Blink/arduino-ide-timing-test.jpg"><img src="Arduino_LED_Blink/arduino-ide-timing-test.jpg" alt="Arduino IDE showing the 150 ms on and 850 ms off experiment" width="420"></a> <br><br> <code>digitalWrite(LED_BUILTIN, HIGH);</code><br><code>delay(150);</code><br><code>digitalWrite(LED_BUILTIN, LOW);</code><br><code>delay(850);</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/Original_Blink/Original_Blink.ino) |
+| <a href="Arduino_LED_Blink/wiring-photo.jpg"><img src="Arduino_LED_Blink/wiring-photo.jpg" alt="External green LED wired to the Arduino Uno" width="420"></a> <br> Hardware: D13 LED with series resistor. | <a href="Arduino_LED_Blink/arduino-ide-timing-test.jpg"><img src="Arduino_LED_Blink/arduino-ide-timing-test.jpg" alt="Arduino IDE showing the 150 ms on and 850 ms off experiment" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/examples/Original_Blink/Original_Blink.ino) |
 
 The linked baseline uses one second on/off. The screenshot shows the timing experiment.
 
@@ -150,7 +69,7 @@ Added a jumper to **D2** with the internal pull-up. An open jumper turned the LE
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/manual-switch-hardware.jpg"><img src="Arduino_LED_Blink/manual-switch-hardware.jpg" alt="Arduino Uno with manual jumper and lit LED" width="420"></a> <br> Hardware: D2 jumper used as a manual switch. | <a href="Arduino_LED_Blink/manual-switch-serial-monitor.jpg"><img src="Arduino_LED_Blink/manual-switch-serial-monitor.jpg" alt="Manual switch code and OPEN/CLOSED results" width="420"></a> <br><br> <code>pinMode(SWITCH_PIN, INPUT_PULLUP);</code><br><code>bool isOpen = (state == HIGH);</code><br><code>digitalWrite(LED_BUILTIN, isOpen ? HIGH : LOW);</code> <br><br> [Full sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino) |
+| <a href="Arduino_LED_Blink/manual-switch-hardware.jpg"><img src="Arduino_LED_Blink/manual-switch-hardware.jpg" alt="Arduino Uno with manual jumper and lit LED" width="420"></a> <br> Hardware: D2 jumper used as a manual switch. | <a href="Arduino_LED_Blink/manual-switch-serial-monitor.jpg"><img src="Arduino_LED_Blink/manual-switch-serial-monitor.jpg" alt="Manual switch code and OPEN/CLOSED results" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/Arduino_LED_Blink.ino) |
 
 #### 3. Detect motion with a PIR
 
@@ -158,7 +77,7 @@ Replaced the D2 jumper with the PIR output. After a 60-second warm-up, the LED f
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/pir-motion-hardware.jpg"><img src="Arduino_LED_Blink/pir-motion-hardware.jpg" alt="Arduino Uno with PIR and lit LED" width="420"></a> <br> Hardware: PIR output replaces the D2 jumper. | <a href="Arduino_LED_Blink/pir-motion-serial-monitor.jpg"><img src="Arduino_LED_Blink/pir-motion-serial-monitor.jpg" alt="PIR code and motion/idle results" width="420"></a> <br><br> <code>int state = digitalRead(PIR_PIN);</code><br><code>digitalWrite(LED_BUILTIN, state);</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/PIR_Motion_Light/PIR_Motion_Light.ino) |
+| <a href="Arduino_LED_Blink/pir-motion-hardware.jpg"><img src="Arduino_LED_Blink/pir-motion-hardware.jpg" alt="Arduino Uno with PIR and lit LED" width="420"></a> <br> Hardware: PIR output replaces the D2 jumper. | <a href="Arduino_LED_Blink/pir-motion-serial-monitor.jpg"><img src="Arduino_LED_Blink/pir-motion-serial-monitor.jpg" alt="PIR code and motion/idle results" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/examples/PIR_Motion_Light/PIR_Motion_Light.ino) |
 
 #### 4. Add arm and disarm
 
@@ -166,7 +85,7 @@ Moved the manual control to **D4**: grounding D4 arms the Uno; leaving it open d
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/armed-motion-hardware.jpg"><img src="Arduino_LED_Blink/armed-motion-hardware.jpg" alt="Armed PIR circuit with green LED lit" width="420"></a> <br> Hardware: D4 arm jumper added. | <a href="Arduino_LED_Blink/armed-motion-serial-monitor.jpg"><img src="Arduino_LED_Blink/armed-motion-serial-monitor.jpg" alt="Arm/disarm code and motion alert results" width="420"></a> <br><br> <code>bool armed = digitalRead(ARM_PIN) == LOW;</code><br><code>if (!armed) ready = false;</code><br><code>else if (!motion) ready = true;</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/Previous_Armed_Alert/Previous_Armed_Alert.ino) |
+| <a href="Arduino_LED_Blink/armed-motion-hardware.jpg"><img src="Arduino_LED_Blink/armed-motion-hardware.jpg" alt="Armed PIR circuit with green LED lit" width="420"></a> <br> Hardware: D4 arm jumper added. | <a href="Arduino_LED_Blink/armed-motion-serial-monitor.jpg"><img src="Arduino_LED_Blink/armed-motion-serial-monitor.jpg" alt="Arm/disarm code and motion alert results" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/examples/Previous_Armed_Alert/Previous_Armed_Alert.ino) |
 
 #### 5. Keep the light on until confirmed idle
 
@@ -174,7 +93,7 @@ Changed the LED logic to require **200 ms of steady HIGH** to turn on and **two 
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/armed-motion-hardware.jpg"><img src="Arduino_LED_Blink/armed-motion-hardware.jpg" alt="Same armed PIR hardware used for the filtering revision" width="420"></a> <br> Same wiring as step 4. No separate screenshot for this software-only revision. | <code>const unsigned long ON_CONFIRM_MS = 200;</code><br><code>const unsigned long OFF_CONFIRM_MS = 2000;</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/Armed_Motion_Alert/Armed_Motion_Alert.ino) |
+| <a href="Arduino_LED_Blink/armed-motion-hardware.jpg"><img src="Arduino_LED_Blink/armed-motion-hardware.jpg" alt="Same armed PIR hardware used for the filtering revision" width="420"></a> <br> Same wiring as step 4. No separate screenshot for this software-only revision. | [Full sketch](Arduino_LED_Blink/examples/Armed_Motion_Alert/Armed_Motion_Alert.ino) |
 
 #### 6. Add one beep per motion event
 
@@ -182,7 +101,7 @@ Added the buzzer on **D8** and timed its chirp with `millis()` so the Uno can ke
 
 | Hardware preview | Code preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Arduino Uno with PIR, LED, and buzzer" width="420"></a> <br> Hardware: buzzer added on D8. | <a href="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg" alt="Buzzer code and one-beep motion logs" width="420"></a> <br><br> <code>beepStarted = now;</code><br><code>beeping = true;</code><br><code>if (beeping &amp;&amp; now - beepStarted &gt;= BEEP_MS) stopBeep();</code> <br><br> [Full sketch](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) |
+| <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Arduino Uno with PIR, LED, and buzzer" width="420"></a> <br> Hardware: buzzer added on D8. | <a href="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-buzzer-serial-monitor.jpg" alt="Buzzer code and one-beep motion logs" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/examples/Motion_Buzzer/Motion_Buzzer.ino) |
 
 #### 7. Count and timestamp each motion event
 
@@ -190,7 +109,7 @@ Increment the counter once when the LED turns on. Log the event number and secon
 
 | Hardware preview | Code and test preview |
 | --- | --- |
-| <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Same Arduino, PIR, LED and buzzer wiring used for the event counter" width="420"></a> | <a href="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg" alt="Serial Monitor showing Events 11 through 15 with elapsed seconds and intervening idle messages" width="420"></a> <br><br> <code>eventCount++;</code><br><code>Serial.print(now / 1000);</code><br><code>Serial.print(eventCount);</code><br><br>[Full sketch](Arduino_LED_Blink/examples/Motion_Event_Counter/Motion_Event_Counter.ino) |
+| <a href="Arduino_LED_Blink/motion-buzzer-hardware.jpg"><img src="Arduino_LED_Blink/motion-buzzer-hardware.jpg" alt="Same Arduino, PIR, LED and buzzer wiring used for the event counter" width="420"></a> | <a href="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg"><img src="Arduino_LED_Blink/motion-event-counter-serial-monitor.jpg" alt="Serial Monitor showing Events 11 through 15 with elapsed seconds and intervening idle messages" width="420"></a> <br><br> [Full sketch](Arduino_LED_Blink/examples/Motion_Event_Counter/Motion_Event_Counter.ino) |
 
 **Bench result:** The capture shows Events 11–15 in sequence, with idle messages between events. Example: `[173 s] Event 11: motion alert`.
 
