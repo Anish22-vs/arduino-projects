@@ -10,19 +10,31 @@ A PIR sensor detects motion when the system is armed. The Uno lights the green L
 
 ```mermaid
 flowchart TD
-    A["Power on: warm up PIR for 60 seconds"] --> B{"Arm jumper D4 connected to GND?"}
-    B -- "No" --> C["LED off; cancel any beep"]
-    C --> B
-    B -- "Yes" --> D["Read PIR on D2"]
-    D --> E{"New HIGH held at least 200 ms?"}
-    E -- "Yes, LED was off" --> F["Turn LED on; start one 200 ms beep"]
-    E -- "No" --> G{"LOW held for 2 continuous seconds?"}
-    G -- "Yes" --> H["Turn LED off"]
-    G -- "No" --> I["Keep the current LED state"]
-    F --> J["Stop beep when its timer expires; keep polling"]
+    A(["Power on · Warm up PIR for 60 s"]) --> B{"Is D4 grounded?"}
+    B -- "No · Disarmed" --> C["LED off · Stop any beep"]
+    B -- "Yes · Armed" --> D["Read PIR on D2"]
+    D --> E{"What changed?"}
+
+    E -- "New motion · HIGH for 200 ms" --> F["LED on · One 200 ms beep"]
+    E -- "Idle · LOW for 2 s" --> G["LED off"]
+    E -- "No confirmed change" --> H["Keep the current LED state"]
+
+    F --> J(["Check the switch and sensor again"])
+    G --> J
     H --> J
-    I --> J
+    C --> J
     J --> B
+
+    classDef start fill:#e0f2fe,stroke:#0284c7,color:#082f49,stroke-width:2px;
+    classDef decision fill:#ede9fe,stroke:#7c3aed,color:#2e1065,stroke-width:2px;
+    classDef motion fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:2px;
+    classDef idle fill:#f1f5f9,stroke:#64748b,color:#0f172a;
+    classDef off fill:#ffedd5,stroke:#ea580c,color:#431407,stroke-width:2px;
+    class A,J start;
+    class B,E decision;
+    class F motion;
+    class D,G,H idle;
+    class C off;
 ```
 
 ### Build progression
