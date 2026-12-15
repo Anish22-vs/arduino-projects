@@ -37,3 +37,9 @@ For example, use the A–E side of the breadboard:
 2. Check that **L** blinks first. After wiring the external LED, it should blink in sync.
 3. Try 150 ms on and 850 ms off to see the effect of changing the delays. Upload again after editing.
 4. If compilation succeeds but Windows cannot open the selected COM port, unplug and reconnect the board, then select the port that reappears.
+
+### Arduino IDE timing experiment
+
+The **150 ms on / 850 ms off** variant compiled for Arduino Uno. The repository sketch keeps the original one-second on/off timing; step 3 above shows how to reproduce this variant.
+
+![Arduino IDE showing successful compilation of the 150 ms on and 850 ms off Blink variant](Arduino_LED_Blink/arduino-ide-timing-test.jpg)
